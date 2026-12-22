@@ -15,19 +15,19 @@ const columns = [
   {
     title: "Help",
     links: [
-      { label: "Shipping", href: "#" },
-      { label: "Returns & exchanges", href: "#" },
-      { label: "Size guide", href: "#" },
-      { label: "Contact us", href: "#" },
+      { label: "Shipping", href: "/shipping" },
+      { label: "Returns & exchanges", href: "/returns" },
+      { label: "Size guide", href: "/size-guide" },
+      { label: "Contact us", href: "/contact" },
     ],
   },
   {
     title: "Company",
     links: [
-      { label: "About ARVÉN", href: "#" },
-      { label: "Sustainability", href: "#" },
-      { label: "Careers", href: "#" },
-      { label: "Journal", href: "#" },
+      { label: "About ARVÉN", href: "/about" },
+      { label: "Sustainability", href: "/sustainability" },
+      { label: "Careers", href: "/careers" },
+      { label: "Journal", href: "/journal" },
     ],
   },
 ];
@@ -100,8 +100,8 @@ export default function Footer() {
             © <CopyrightYear /> ARVÉN — Wear your own way
           </p>
           <div className="flex items-center gap-5">
-            <Link href="#" className="transition hover:text-white">Privacy</Link>
-            <Link href="#" className="transition hover:text-white">Terms</Link>
+            <Link href="/privacy" className="transition hover:text-white">Privacy</Link>
+            <Link href="/terms" className="transition hover:text-white">Terms</Link>
             <span className="font-mono tracking-wider text-[#6f6a5d]">VISA · MC · AMEX · PAYPAL</span>
           </div>
         </div>

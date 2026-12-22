@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -179,9 +180,12 @@ export default function ProductDetail({ product }: { product: Product }) {
                 <p className="text-sm font-semibold">
                   Size{size ? <span className="font-normal text-fg-muted">: {size}</span> : null}
                 </p>
-                <button className="text-xs font-medium text-fg-subtle underline underline-offset-2 hover:text-fg">
+                <Link
+                  href="/size-guide"
+                  className="text-xs font-medium text-fg-subtle underline underline-offset-2 hover:text-fg"
+                >
                   Size guide
-                </button>
+                </Link>
               </div>
               <div className="flex flex-wrap gap-2">
                 {product.sizes.map((s) => (
