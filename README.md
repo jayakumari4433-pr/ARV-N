@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ARVÉN — Contemporary Clothing
 
-## Getting Started
+A premium fashion e-commerce storefront. _Everyday, Elevated._
 
-First, run the development server:
+ARVÉN is a contemporary clothing label for men and women — modern style, everyday
+comfort, and timeless design at an accessible premium.
+
+## Features
+
+- **Men / Women / Unisex** catalogue with garment subcategories and curated **Collections**
+- Editorial product cards with **hover image-swap**, quick **Add to bag**, and colourway dots
+- Product pages with gallery, **colour + size selectors**, reviews, and related products
+- Cart drawer + **persistent cart & wishlist** (localStorage), live search, and a mock checkout
+- Filtering (subcategory, price, rating, on-sale) and sorting
+- Light **ivory** / dark **charcoal** themes, responsive, and fully animated
+- Real product photography, fast **static prerendering** (~80 pages)
+
+## Tech
+
+- [Next.js 16](https://nextjs.org/) (App Router) · React 19 · TypeScript
+- Tailwind CSS v4 · Framer Motion · Zustand
+- Fonts: Playfair Display (headings) + Manrope (body)
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+npm run build   # production build
+npm start       # serve the build
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Brand
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Token | Value |
+|-------|-------|
+| Warm Ivory | `#F1EDE5` |
+| Deep Charcoal | `#222522` |
+| Olive | `#737B69` |
+| Taupe | `#A59B88` |
+| Champagne | `#C4A77D` |
