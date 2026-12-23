@@ -11,29 +11,6 @@ export type InfoPage = {
 
 export const infoPages: InfoPage[] = [
   {
-    slug: "about",
-    eyebrow: "Our Story",
-    title: "About ARVÉN",
-    intro:
-      "ARVÉN is a contemporary clothing label for men and women — modern style, everyday comfort and timeless design at an accessible premium.",
-    sections: [
-      {
-        heading: "Why we exist",
-        body: [
-          "We started ARVÉN with a simple belief: great clothing shouldn't be complicated, disposable, or out of reach. Too much of fashion is built to be replaced. We wanted to build the opposite — considered pieces designed to be worn, washed, and loved for years.",
-          "Every garment is designed in-house, refined through fit after fit, and made from materials we're proud to put our name on.",
-        ],
-      },
-      {
-        heading: "What we stand for",
-        body: [
-          "Understated over loud. Quality over quantity. Timeless over trend. We make the kind of pieces that quietly become your favourites — the ones you reach for without thinking.",
-          "Modern, refined, versatile, timeless, understated, inclusive. That's the brief we hold ourselves to with every collection.",
-        ],
-      },
-    ],
-  },
-  {
     slug: "sustainability",
     eyebrow: "Responsibility",
     title: "Sustainability",
