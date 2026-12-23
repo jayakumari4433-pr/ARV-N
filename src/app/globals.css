@@ -129,6 +129,35 @@ h1, h2, h3 {
   box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--btn-from) 70%, transparent);
 }
 
+/* Minimal range slider */
+.arven-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  background: var(--border);
+  border-radius: 999px;
+  outline: none;
+}
+.arven-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  width: 16px;
+  border-radius: 999px;
+  background: var(--fg);
+  cursor: pointer;
+  border: 3px solid var(--bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.arven-range::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border-radius: 999px;
+  background: var(--fg);
+  cursor: pointer;
+  border: 3px solid var(--bg);
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

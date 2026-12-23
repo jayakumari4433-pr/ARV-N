@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import type { Category, Product } from "@/lib/types";
 import ProductCard from "./ProductCard";
 
@@ -68,37 +68,37 @@ export default function CategoryBrowser({
     return list;
   }, [products, sub, sort, maxPrice, minRating, onlyDeals]);
 
+  const labelCls = "mb-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-fg-subtle";
+  const itemCls = (active: boolean) =>
+    `text-left text-sm transition ${active ? "font-semibold text-fg" : "text-fg-muted hover:text-fg"}`;
+
   const FilterPanel = (
-    <div className="space-y-7">
-      <div>
-        <h4 className="mb-3 text-sm font-bold uppercase tracking-wider text-fg-subtle">Collections</h4>
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => setSub(null)}
-            className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${
-              !sub ? "border-fg bg-fg text-bg" : "border-border hover:border-fg"
-            }`}
-          >
-            All
-          </button>
-          {category.subcategories.map((s) => (
-            <button
-              key={s.slug}
-              onClick={() => setSub(s.slug)}
-              className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${
-                sub === s.slug ? "border-fg bg-fg text-bg" : "border-border hover:border-fg"
-              }`}
-            >
-              {s.name}
+    <div className="divide-y divide-border">
+      {/* Category */}
+      <div className="pb-7">
+        <h4 className={labelCls}>Category</h4>
+        <ul className="space-y-2.5">
+          <li>
+            <button onClick={() => setSub(null)} className={itemCls(!sub)}>
+              All
             </button>
+          </li>
+          {category.subcategories.map((s) => (
+            <li key={s.slug}>
+              <button onClick={() => setSub(s.slug)} className={itemCls(sub === s.slug)}>
+                {s.name}
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
 
-      <div>
-        <h4 className="mb-2 text-sm font-bold uppercase tracking-wider text-fg-subtle">
-          Max price: ${maxPrice}
-        </h4>
+      {/* Price */}
+      <div className="py-7">
+        <div className="mb-3 flex items-center justify-between">
+          <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-fg-subtle">Price</h4>
+          <span className="text-xs text-fg-muted">Up to ${maxPrice}</span>
+        </div>
         <input
           type="range"
           min={20}
@@ -106,77 +106,89 @@ export default function CategoryBrowser({
           step={10}
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
-          className="w-full accent-[var(--brand)]"
+          className="arven-range w-full"
         />
-      </div>
-
-      <div>
-        <h4 className="mb-3 text-sm font-bold uppercase tracking-wider text-fg-subtle">Rating</h4>
-        <div className="flex flex-wrap gap-2">
-          {[0, 4, 4.5].map((r) => (
-            <button
-              key={r}
-              onClick={() => setMinRating(r)}
-              className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${
-                minRating === r ? "border-fg bg-fg text-bg" : "border-border hover:border-fg"
-              }`}
-            >
-              {r === 0 ? "Any" : `${r}★ & up`}
-            </button>
-          ))}
+        <div className="mt-2 flex justify-between text-[11px] text-fg-subtle">
+          <span>$20</span>
+          <span>${priceCeiling}</span>
         </div>
       </div>
 
-      <label className="flex cursor-pointer items-center gap-3">
-        <input
-          type="checkbox"
-          checked={onlyDeals}
-          onChange={(e) => setOnlyDeals(e.target.checked)}
-          className="h-4 w-4 accent-[var(--brand)]"
-        />
-        <span className="text-sm font-medium">On sale only</span>
-      </label>
+      {/* Rating */}
+      <div className="py-7">
+        <h4 className={labelCls}>Rating</h4>
+        <ul className="space-y-2.5">
+          {[0, 4, 4.5].map((r) => (
+            <li key={r}>
+              <button onClick={() => setMinRating(r)} className={itemCls(minRating === r)}>
+                {r === 0 ? "All ratings" : `${r.toFixed(1)} & up`}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* On sale */}
+      <div className="pt-7">
+        <label className="flex cursor-pointer items-center justify-between">
+          <span className="text-sm text-fg-muted">On sale only</span>
+          <input
+            type="checkbox"
+            checked={onlyDeals}
+            onChange={(e) => setOnlyDeals(e.target.checked)}
+            className="h-4 w-4 accent-[var(--brand)]"
+          />
+        </label>
+      </div>
     </div>
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+    <div className="grid gap-x-10 lg:grid-cols-[220px_1fr]">
       {/* Desktop sidebar */}
       <aside className="hidden lg:block">
-        <div className="card sticky top-36 p-5">{FilterPanel}</div>
+        <div className="sticky top-28">{FilterPanel}</div>
       </aside>
 
       <div>
         {/* Toolbar */}
-        <div className="mb-6 flex items-center justify-between gap-3">
+        <div className="mb-8 flex items-center justify-between gap-3 border-b border-border pb-4">
           <p className="text-sm text-fg-muted">
-            <span className="font-bold text-fg">{filtered.length}</span> products
+            <span className="text-fg">{filtered.length}</span>{" "}
+            {filtered.length === 1 ? "piece" : "pieces"}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
             <button
               onClick={() => setFiltersOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-bg-elevated px-4 py-2 text-sm font-semibold lg:hidden"
+              className="inline-flex items-center gap-2 text-sm font-medium lg:hidden"
             >
               <SlidersHorizontal width={15} height={15} /> Filters
             </button>
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
-              className="rounded-full border border-border bg-bg-elevated px-4 py-2 text-sm font-semibold outline-none focus:border-brand"
-            >
-              {SORTS.map((s) => (
-                <option key={s.key} value={s.key}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative flex items-center">
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+                className="cursor-pointer appearance-none bg-transparent pr-6 text-sm font-medium text-fg outline-none"
+              >
+                {SORTS.map((s) => (
+                  <option key={s.key} value={s.key}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                width={15}
+                height={15}
+                className="pointer-events-none absolute right-0 text-fg-muted"
+              />
+            </div>
           </div>
         </div>
 
         {filtered.length === 0 ? (
-          <div className="card grid place-items-center gap-3 p-16 text-center">
-            <span className="text-5xl">🔍</span>
-            <p className="text-lg font-bold">No products match your filters</p>
+          <div className="py-24 text-center">
+            <p className="font-serif text-2xl font-medium">Nothing matches those filters</p>
+            <p className="mt-2 text-sm text-fg-muted">Try adjusting your selection.</p>
             <button
               onClick={() => {
                 setSub(null);
@@ -184,13 +196,13 @@ export default function CategoryBrowser({
                 setOnlyDeals(false);
                 setMinRating(0);
               }}
-              className="text-sm font-semibold text-brand hover:underline"
+              className="mt-5 text-sm font-semibold uppercase tracking-[0.12em] underline underline-offset-4 transition hover:text-fg-muted"
             >
               Clear all filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3">
             {filtered.map((p, i) => (
               <ProductCard key={p.id} product={p} index={i} />
             ))}
