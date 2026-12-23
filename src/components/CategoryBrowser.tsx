@@ -34,6 +34,7 @@ export default function CategoryBrowser({
   );
   const [onlyDeals, setOnlyDeals] = useState(false);
   const [minRating, setMinRating] = useState(0);
+  const [color, setColor] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const priceCeiling = useMemo(
@@ -41,12 +42,36 @@ export default function CategoryBrowser({
     [products],
   );
 
+  // counts + available colours for a richer, more informative panel
+  const subCounts = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const p of products) m[p.subcategory] = (m[p.subcategory] ?? 0) + 1;
+    return m;
+  }, [products]);
+
+  const palette = useMemo(() => {
+    const seen = new Set<string>();
+    for (const p of products) p.colors?.forEach((c) => seen.add(c));
+    return Array.from(seen);
+  }, [products]);
+
+  const activeFilters = !!sub || !!color || onlyDeals || minRating > 0 || maxPrice < priceCeiling;
+
+  function clearAll() {
+    setSub(null);
+    setColor(null);
+    setMaxPrice(priceCeiling);
+    setOnlyDeals(false);
+    setMinRating(0);
+  }
+
   const filtered = useMemo(() => {
     let list = products.filter(
       (p) =>
         (!sub || p.subcategory === sub) &&
         p.price <= maxPrice &&
         p.rating >= minRating &&
+        (!color || !!p.colors?.includes(color)) &&
         (!onlyDeals || !!p.oldPrice),
     );
     switch (sort) {
@@ -66,35 +91,86 @@ export default function CategoryBrowser({
         list = [...list].sort((a, b) => b.reviews * b.rating - a.reviews * a.rating);
     }
     return list;
-  }, [products, sub, sort, maxPrice, minRating, onlyDeals]);
+  }, [products, sub, sort, maxPrice, minRating, onlyDeals, color]);
 
-  const labelCls = "mb-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-fg-subtle";
-  const itemCls = (active: boolean) =>
-    `text-left text-sm transition ${active ? "font-semibold text-fg" : "text-fg-muted hover:text-fg"}`;
+  const labelCls = "mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-fg-subtle";
+  const COLOR_NAMES: Record<string, string> = {
+    "#F1EDE5": "Ivory",
+    "#222522": "Charcoal",
+    "#737B69": "Olive",
+    "#A59B88": "Taupe",
+    "#C4A77D": "Champagne",
+  };
+  const colorName = (hex: string) => COLOR_NAMES[hex.toUpperCase()] ?? hex;
+
+  const catRow = (
+    key: string,
+    label: string,
+    count: number | null,
+    active: boolean,
+    onClick: () => void,
+  ) => (
+    <button
+      key={key}
+      onClick={onClick}
+      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition ${
+        active ? "bg-bg font-semibold text-fg" : "text-fg-muted hover:bg-bg hover:text-fg"
+      }`}
+    >
+      <span>{label}</span>
+      {count !== null && <span className="text-xs text-fg-subtle">{count}</span>}
+    </button>
+  );
 
   const FilterPanel = (
-    <div className="divide-y divide-border">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold uppercase tracking-[0.18em]">Filters</h3>
+        {activeFilters && (
+          <button
+            onClick={clearAll}
+            className="text-xs font-medium text-fg-muted underline underline-offset-2 transition hover:text-fg"
+          >
+            Clear all
+          </button>
+        )}
+      </div>
+
       {/* Category */}
-      <div className="pb-7">
+      <div>
         <h4 className={labelCls}>Category</h4>
-        <ul className="space-y-2.5">
-          <li>
-            <button onClick={() => setSub(null)} className={itemCls(!sub)}>
-              All
-            </button>
-          </li>
-          {category.subcategories.map((s) => (
-            <li key={s.slug}>
-              <button onClick={() => setSub(s.slug)} className={itemCls(sub === s.slug)}>
-                {s.name}
-              </button>
-            </li>
+        <div className="-mx-2.5 space-y-0.5">
+          {catRow("all", "All", products.length, !sub, () => setSub(null))}
+          {category.subcategories.map((s) =>
+            catRow(s.slug, s.name, subCounts[s.slug] ?? 0, sub === s.slug, () => setSub(s.slug)),
+          )}
+        </div>
+      </div>
+
+      {/* Colour */}
+      <div className="border-t border-border pt-6">
+        <div className="mb-3 flex items-center justify-between">
+          <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-fg-subtle">Colour</h4>
+          <span className="text-xs text-fg-muted">{color ? colorName(color) : "All"}</span>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          {palette.map((c) => (
+            <button
+              key={c}
+              onClick={() => setColor(color === c ? null : c)}
+              aria-label={colorName(c)}
+              title={colorName(c)}
+              className={`h-7 w-7 rounded-full border border-border transition hover:scale-110 ${
+                color === c ? "ring-2 ring-fg ring-offset-2 ring-offset-bg-elevated" : ""
+              }`}
+              style={{ background: c }}
+            />
           ))}
-        </ul>
+        </div>
       </div>
 
       {/* Price */}
-      <div className="py-7">
+      <div className="border-t border-border pt-6">
         <div className="mb-3 flex items-center justify-between">
           <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-fg-subtle">Price</h4>
           <span className="text-xs text-fg-muted">Up to ${maxPrice}</span>
@@ -115,39 +191,52 @@ export default function CategoryBrowser({
       </div>
 
       {/* Rating */}
-      <div className="py-7">
+      <div className="border-t border-border pt-6">
         <h4 className={labelCls}>Rating</h4>
-        <ul className="space-y-2.5">
-          {[0, 4, 4.5].map((r) => (
-            <li key={r}>
-              <button onClick={() => setMinRating(r)} className={itemCls(minRating === r)}>
-                {r === 0 ? "All ratings" : `${r.toFixed(1)} & up`}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="-mx-2.5 space-y-0.5">
+          {[0, 4, 4.5].map((r) =>
+            catRow(
+              `rating-${r}`,
+              r === 0 ? "All ratings" : `${r.toFixed(1)} & up`,
+              null,
+              minRating === r,
+              () => setMinRating(r),
+            ),
+          )}
+        </div>
       </div>
 
-      {/* On sale */}
-      <div className="pt-7">
+      {/* On sale toggle */}
+      <div className="border-t border-border pt-6">
         <label className="flex cursor-pointer items-center justify-between">
-          <span className="text-sm text-fg-muted">On sale only</span>
-          <input
-            type="checkbox"
-            checked={onlyDeals}
-            onChange={(e) => setOnlyDeals(e.target.checked)}
-            className="h-4 w-4 accent-[var(--brand)]"
-          />
+          <span className="text-sm">On sale only</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={onlyDeals}
+            onClick={() => setOnlyDeals(!onlyDeals)}
+            className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
+              onlyDeals ? "bg-fg" : "bg-border"
+            }`}
+          >
+            <span
+              className={`absolute top-0.5 h-4 w-4 rounded-full bg-bg-elevated shadow-sm transition-all ${
+                onlyDeals ? "left-[18px]" : "left-0.5"
+              }`}
+            />
+          </button>
         </label>
       </div>
     </div>
   );
 
   return (
-    <div className="grid gap-x-10 lg:grid-cols-[220px_1fr]">
+    <div className="grid gap-x-10 lg:grid-cols-[250px_1fr]">
       {/* Desktop sidebar */}
       <aside className="hidden lg:block">
-        <div className="sticky top-28">{FilterPanel}</div>
+        <div className="sticky top-28 rounded-2xl border border-border bg-bg-elevated p-6">
+          {FilterPanel}
+        </div>
       </aside>
 
       <div>
@@ -190,12 +279,7 @@ export default function CategoryBrowser({
             <p className="font-serif text-2xl font-medium">Nothing matches those filters</p>
             <p className="mt-2 text-sm text-fg-muted">Try adjusting your selection.</p>
             <button
-              onClick={() => {
-                setSub(null);
-                setMaxPrice(priceCeiling);
-                setOnlyDeals(false);
-                setMinRating(0);
-              }}
+              onClick={clearAll}
               className="mt-5 text-sm font-semibold uppercase tracking-[0.12em] underline underline-offset-4 transition hover:text-fg-muted"
             >
               Clear all filters
@@ -228,8 +312,7 @@ export default function CategoryBrowser({
               transition={{ type: "spring", damping: 30, stiffness: 280 }}
               className="fixed inset-x-0 bottom-0 z-[60] max-h-[85vh] overflow-y-auto rounded-t-3xl bg-bg-elevated p-6 lg:hidden"
             >
-              <div className="mb-5 flex items-center justify-between">
-                <h3 className="text-lg font-black">Filters</h3>
+              <div className="mb-4 flex justify-end">
                 <button aria-label="Close" onClick={() => setFiltersOpen(false)}>
                   <X width={22} height={22} />
                 </button>
@@ -237,9 +320,9 @@ export default function CategoryBrowser({
               {FilterPanel}
               <button
                 onClick={() => setFiltersOpen(false)}
-                className="btn-brand mt-6 w-full rounded-full py-3 text-sm font-bold"
+                className="btn-brand mt-8 w-full rounded-lg py-3.5 text-sm font-semibold uppercase tracking-[0.12em]"
               >
-                Show {filtered.length} products
+                Show {filtered.length} pieces
               </button>
             </motion.div>
           </>
